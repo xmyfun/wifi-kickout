@@ -36,9 +36,13 @@ Copyright (c) 2026 XMyFun
 
 否则，您可能更喜欢使用更高的频率，通过在 kickout.sh 中使用 "sleep" 命令然后再次调用自身来实现。另一种方法是使用带有 "sleep" 命令的 *while* - *do* - *done* 循环。
 
-日志文件位于 `/tmp/wifi-kickout.log`。某些操作也会记录在系统日志 `/var/log/message` 中。
+日志文件位于 `/tmp/wifi-kickout.log`。某些操作也会记录在系统日志 `/var/log/messages` 中。
 
 ## 更新日志
+
+### [v1.1.1]
+- ✅ **接口识别**: 改用 `iw dev` 并按 `type AP` 过滤，替换 `ifconfig | grep wlan`；`phy0-ap1` 这类非 `wlan*` 命名的 AP 接口不再被静默漏掉
+- ✅ **ubus 参数合法化**: `del_client` 的入参改为合法 JSON（双引号），此前的单引号写法会被 ubus 拒绝，导致剔除动作静默失败
 
 ### [v1.1.0]
 - ✅ **增强WiFi信号检测**: 多平台兼容性改进，支持MTK、高通等不同WiFi芯片

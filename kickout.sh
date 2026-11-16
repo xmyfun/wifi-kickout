@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Copyright (c) 2026 XMyFun
-# MIT License - See README for details
+# MIT License - See LICENSE file for details
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files, to deal in the Software without
@@ -26,11 +26,11 @@ blacklist="00:00:00:00:00:00 00:00:00:00:00:00"
 whitelist="00:00:00:00:00:00 00:00:00:00:00:00"
 
 # Specified logfile
-logfile="/tmp/kickout-wifi.log"
+logfile="/tmp/wifi-kickout.log"
 datetime=`date +%Y-%m-%d_%H:%M:%S`
 if [[ ! -f "$logfile" ]]; then
-	echo "creating kickout-wifi logfile: $logfile"
-	echo "$datetime: kickout-wifi log file created." > $logfile
+	echo "creating wifi-kickout logfile: $logfile"
+	echo "$datetime: wifi-kickout log file created." > $logfile
 fi
 
 # Enhanced signal strength detection for multi-platform compatibility
@@ -76,12 +76,14 @@ function deauth ()
 	echo "kicking $mac with $rssi dBm (thr=$thr) at $wlan" | logger
 	echo "$datetime: kicking $mac with $rssi dBm (thr=$thr) at $wlan" >> $logfile
 	ubus call hostapd.$wlan del_client \
-	"{'addr':'$mac', 'reason':5, 'deauth':true, 'ban_time':3000}"
+	"{\"addr\":\"$mac\",\"reason\":5,\"deauth\":true,\"ban_time\":3000}"
 # "ban_time" prohibits the client to reassociate for the given amount of milliseconds.
 }
 
 # wlanlist for multiple wlans (e.g., 5GHz/2.4GHz)
-wlanlist=$(ifconfig | grep wlan | grep -v sta | awk '{ print $1 }')
+# iw dev is used instead of "ifconfig | grep wlan" because some chipsets
+# name their AP interfaces differently (e.g. phy0-ap1), which grep would miss.
+wlanlist=$(iw dev 2>/dev/null | awk '$1=="Interface"{n=$2} $1=="type"&&$2=="AP"{print n}')
 
 # loop for each wlan
 for wlan in $wlanlist

@@ -34,9 +34,14 @@ Then, I recommend triggering the script periodically by crontab, whose highest f
 
 Otherwise, you may prefer a higher frequency to run the script by using the "sleep" command in the kickout.sh and then call itself again. Another way is to use a loop *while* *true* - do - done* with the "sleep" command in the end of the loop.
 
-The log file is located at `/tmp/wifi-kickout.log`. Some actions are also recorded in the system logger `/var/log/message`.
+The log file is located at `/tmp/wifi-kickout.log`. Some actions are also recorded in the system logger `/var/log/messages`.
 
 ## Recent Updates
+
+### [v1.1.1]
+
+- ✅ **Interface Detection**: use `iw dev` and filter on `type AP` instead of `ifconfig | grep wlan`, so AP interfaces that are not named `wlan*` (e.g. `phy0-ap1`) are no longer skipped silently
+- ✅ **Valid ubus Payload**: the `del_client` argument is now valid JSON (double quotes); the previous single-quoted form is rejected by ubus, which made deauth fail silently
 
 ### [v1.1.0]
 
